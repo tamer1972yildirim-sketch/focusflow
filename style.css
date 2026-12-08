@@ -1,0 +1,1398 @@
+/* ==========================================================================
+   FocusFlow — Modern Görev & Alışkanlık Takip Arayüzü (Karanlık/Aydınlık Tema)
+   ========================================================================== */
+
+:root,
+[data-theme="dark"] {
+    --bg-base: #0b0f19;
+    --bg-surface: rgba(17, 24, 39, 0.78);
+    --bg-surface-elevated: rgba(30, 41, 59, 0.72);
+    --bg-surface-hover: rgba(51, 65, 85, 0.55);
+    --bg-input: rgba(15, 23, 42, 0.85);
+
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+
+    --border-subtle: rgba(148, 163, 184, 0.14);
+    --border-focus: rgba(99, 102, 241, 0.65);
+
+    --accent-primary: #6366f1;
+    --accent-primary-hover: #4f46e5;
+    --accent-secondary: #8b5cf6;
+    --accent-emerald: #10b981;
+    --accent-amber: #f59e0b;
+    --accent-rose: #f43f5e;
+    --accent-cyan: #06b6d4;
+
+    --shadow-card: 0 20px 45px -15px rgba(0, 0, 0, 0.55), 0 0 1px 1px rgba(255, 255, 255, 0.05);
+    --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.25);
+
+    --glow-1: rgba(99, 102, 241, 0.18);
+    --glow-2: rgba(16, 185, 129, 0.13);
+}
+
+[data-theme="light"] {
+    --bg-base: #f1f5f9;
+    --bg-surface: rgba(255, 255, 255, 0.88);
+    --bg-surface-elevated: #f8fafc;
+    --bg-surface-hover: #f1f5f9;
+    --bg-input: #ffffff;
+
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #94a3b8;
+
+    --border-subtle: rgba(15, 23, 42, 0.09);
+    --border-focus: rgba(79, 70, 229, 0.55);
+
+    --accent-primary: #4f46e5;
+    --accent-primary-hover: #4338ca;
+    --accent-secondary: #7c3aed;
+    --accent-emerald: #059669;
+    --accent-amber: #d97706;
+    --accent-rose: #e11d48;
+    --accent-cyan: #0891b2;
+
+    --shadow-card: 0 14px 34px -10px rgba(15, 23, 42, 0.08), 0 0 1px 1px rgba(15, 23, 42, 0.04);
+    --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+
+    --glow-1: rgba(99, 102, 241, 0.12);
+    --glow-2: rgba(16, 185, 129, 0.10);
+}
+
+/* Sıfırlama & Temel Ayarlar */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html {
+    font-size: 16px;
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: var(--bg-base);
+    color: var(--text-primary);
+    min-height: 100vh;
+    min-height: 100dvh;
+    line-height: 1.5;
+    overflow-x: hidden;
+    position: relative;
+    transition: background-color 0.3s ease, color 0.3s ease;
+    touch-action: manipulation;
+}
+
+/* Arka Plan Işıltıları */
+.bg-glow {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(110px);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.bg-glow-1 {
+    width: 520px;
+    height: 520px;
+    background: var(--glow-1);
+    top: -140px;
+    left: -120px;
+}
+
+.bg-glow-2 {
+    width: 460px;
+    height: 460px;
+    background: var(--glow-2);
+    bottom: -120px;
+    right: -100px;
+}
+
+/* Ana Konteyner */
+.app-container {
+    position: relative;
+    z-index: 1;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: calc(1.75rem + env(safe-area-inset-top)) calc(1.5rem + env(safe-area-inset-right)) calc(2.5rem + env(safe-area-inset-bottom)) calc(1.5rem + env(safe-area-inset-left));
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+/* ==========================================================================
+   Üst Bar (Header)
+   ========================================================================== */
+.app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    min-width: 0;
+}
+
+.brand-logo {
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 20px -4px rgba(99, 102, 241, 0.5);
+}
+
+.brand-title {
+    font-size: 1.45rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+}
+
+.brand-subtitle {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.streak-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 0.9rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    font-size: 0.875rem;
+    font-weight: 700;
+    backdrop-filter: blur(12px);
+    box-shadow: var(--shadow-sm);
+    white-space: nowrap;
+}
+
+.streak-label {
+    color: var(--text-secondary);
+    font-weight: 600;
+    font-size: 0.8rem;
+}
+
+.theme-toggle {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    backdrop-filter: blur(12px);
+    box-shadow: var(--shadow-sm);
+}
+
+.theme-toggle:hover {
+    border-color: var(--accent-primary);
+    transform: translateY(-1px);
+}
+
+[data-theme="dark"] .icon-moon {
+    display: none;
+}
+
+[data-theme="light"] .icon-sun {
+    display: none;
+}
+
+/* ==========================================================================
+   İlerleme Çubuğu (Progress Overview Card)
+   ========================================================================== */
+.progress-overview-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 20px;
+    padding: 1.5rem;
+    backdrop-filter: blur(16px);
+    box-shadow: var(--shadow-card);
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 1.5rem;
+    align-items: center;
+}
+
+.progress-main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.progress-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.progress-eyebrow {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--accent-primary);
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 0.2rem;
+}
+
+.progress-status-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.progress-percentage-badge {
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.16), rgba(139, 92, 246, 0.16));
+    border: 1px solid rgba(99, 102, 241, 0.35);
+    color: var(--accent-primary);
+    padding: 0.45rem 0.9rem;
+    border-radius: 12px;
+    font-size: 1.35rem;
+    font-weight: 800;
+    min-width: 72px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.progress-bar-wrapper {
+    width: 100%;
+    height: 12px;
+    background: var(--bg-surface-elevated);
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--border-subtle);
+    position: relative;
+}
+
+.progress-bar-sm {
+    height: 8px;
+}
+
+.progress-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary), var(--accent-emerald));
+    background-size: 200% 100%;
+    transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    position: relative;
+}
+
+.progress-bar-habit {
+    background: linear-gradient(90deg, var(--accent-emerald), var(--accent-cyan));
+}
+
+.progress-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+/* Kategori Mini İstatistik Kutucukları */
+.category-mini-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 0.65rem;
+}
+
+.cat-stat-box {
+    background: var(--bg-surface-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 0.7rem 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.cat-stat-box:hover {
+    transform: translateY(-2px);
+    border-color: var(--border-focus);
+}
+
+.cat-stat-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    gap: 0.25rem;
+}
+
+.cat-stat-Numbers {
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--text-primary);
+}
+
+.cat-mini-bar {
+    height: 4px;
+    background: rgba(148, 163, 184, 0.2);
+    border-radius: 99px;
+    overflow: hidden;
+}
+
+.cat-mini-bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    transition: width 0.4s ease;
+}
+
+/* ==========================================================================
+   Ana Dashboard Izgarası
+   ========================================================================== */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.panel {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 20px;
+    padding: 1.5rem;
+    backdrop-filter: blur(16px);
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    min-width: 0;
+}
+
+.panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.panel-title-group {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.panel-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.panel-title svg {
+    color: var(--accent-primary);
+}
+
+.count-badge {
+    background: var(--bg-surface-elevated);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+}
+
+.btn-text-danger {
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0.35rem 0.65rem;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+    font-family: inherit;
+}
+
+.btn-text-danger:hover {
+    color: var(--accent-rose);
+    background: rgba(244, 63, 94, 0.1);
+}
+
+/* ==========================================================================
+   Görev Ekleme Formu
+   ========================================================================== */
+.task-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    background: var(--bg-surface-elevated);
+    padding: 1rem;
+    border-radius: 16px;
+    border: 1px solid var(--border-subtle);
+}
+
+.input-row {
+    display: flex;
+    gap: 0.65rem;
+}
+
+.input-wrapper {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+}
+
+.input-icon {
+    position: absolute;
+    left: 0.9rem;
+    color: var(--text-muted);
+    pointer-events: none;
+}
+
+.input-wrapper input {
+    width: 100%;
+    padding: 0.75rem 0.9rem 0.75rem 2.5rem;
+    border-radius: 12px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-input);
+    color: var(--text-primary);
+    font-size: 0.92rem;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.input-wrapper input:focus {
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18);
+}
+
+.btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+    color: #ffffff;
+    border: none;
+    border-radius: 12px;
+    padding: 0 1.25rem;
+    min-height: 44px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    box-shadow: 0 6px 16px -3px rgba(99, 102, 241, 0.45);
+    white-space: nowrap;
+}
+
+.btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 20px -4px rgba(99, 102, 241, 0.55);
+}
+
+.btn-primary:active {
+    transform: translateY(0);
+}
+
+.form-options-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.select-group {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex: 1;
+    min-width: 140px;
+}
+
+.select-group label {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.select-group select,
+.select-group input[type="date"],
+.habit-form select {
+    width: 100%;
+    padding: 0.52rem 0.65rem;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-input);
+    color: var(--text-primary);
+    font-size: 0.84rem;
+    font-family: inherit;
+    font-weight: 500;
+    outline: none;
+    cursor: pointer;
+}
+
+.select-group select:focus,
+.select-group input[type="date"]:focus,
+.habit-form select:focus {
+    border-color: var(--accent-primary);
+}
+
+/* ==========================================================================
+   Filtreleme ve Arama Barı
+   ========================================================================== */
+.filters-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.category-tabs {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    overflow-x: auto;
+    padding-bottom: 0.3rem;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+}
+
+.category-tabs::-webkit-scrollbar {
+    display: none;
+}
+
+.category-tab {
+    padding: 0.45rem 0.85rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface-elevated);
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+}
+
+.category-tab:hover {
+    color: var(--text-primary);
+    border-color: var(--accent-primary);
+}
+
+.category-tab.active {
+    background: var(--accent-primary);
+    border-color: var(--accent-primary);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+}
+
+.search-and-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.search-box {
+    flex: 1;
+    min-width: 180px;
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.search-box svg {
+    position: absolute;
+    left: 0.75rem;
+    color: var(--text-muted);
+    pointer-events: none;
+}
+
+.search-box input {
+    width: 100%;
+    padding: 0.52rem 0.75rem 0.52rem 2.15rem;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface-elevated);
+    color: var(--text-primary);
+    font-size: 0.84rem;
+    font-family: inherit;
+    outline: none;
+}
+
+.search-box input:focus {
+    border-color: var(--accent-primary);
+}
+
+.status-segmented {
+    display: inline-flex;
+    background: var(--bg-surface-elevated);
+    padding: 0.2rem;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
+}
+
+.status-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-family: inherit;
+    padding: 0.35rem 0.75rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.status-btn.active {
+    background: var(--bg-input);
+    color: var(--text-primary);
+    box-shadow: var(--shadow-sm);
+}
+
+/* ==========================================================================
+   Görev Listesi & Görev Kartları
+   ========================================================================== */
+.task-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+.task-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+    padding: 0.9rem 1rem;
+    border-radius: 14px;
+    background: var(--bg-surface-elevated);
+    border: 1px solid var(--border-subtle);
+    transition: transform 0.18s ease, border-color 0.2s ease, background-color 0.2s ease;
+    animation: fadeSlideIn 0.22s ease forwards;
+}
+
+@keyframes fadeSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.task-item:hover {
+    border-color: rgba(99, 102, 241, 0.35);
+    background: var(--bg-surface-hover);
+}
+
+.task-item.completed {
+    opacity: 0.68;
+}
+
+.task-left {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+    flex: 1;
+    min-width: 0;
+}
+
+/* Özel Onay Kutusu (Checkbox) */
+.custom-checkbox {
+    position: relative;
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    margin-top: 0.05rem;
+    cursor: pointer;
+}
+
+.custom-checkbox input {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+    height: 0;
+    width: 0;
+}
+
+.checkmark {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 24px;
+    width: 24px;
+    background-color: var(--bg-input);
+    border: 2px solid var(--text-muted);
+    border-radius: 7px;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.custom-checkbox:hover input ~ .checkmark {
+    border-color: var(--accent-primary);
+}
+
+.custom-checkbox input:checked ~ .checkmark {
+    background: linear-gradient(135deg, var(--accent-emerald), #059669);
+    border-color: var(--accent-emerald);
+}
+
+.checkmark svg {
+    opacity: 0;
+    transform: scale(0.5);
+    transition: all 0.18s ease;
+    color: #ffffff;
+}
+
+.custom-checkbox input:checked ~ .checkmark svg {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.task-content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    min-width: 0;
+    flex: 1;
+}
+
+.task-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    word-break: break-word;
+    transition: color 0.2s ease;
+}
+
+.task-item.completed .task-title {
+    text-decoration: line-through;
+    color: var(--text-muted);
+}
+
+.task-badges {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+}
+
+/* Kategori & Öncelik Rozetleri */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.71rem;
+    font-weight: 700;
+    padding: 0.18rem 0.55rem;
+    border-radius: 6px;
+}
+
+.badge-cat-is {
+    background: rgba(99, 102, 241, 0.15);
+    color: #818cf8;
+}
+[data-theme="light"] .badge-cat-is {
+    color: #4f46e5;
+}
+
+.badge-cat-kisisel {
+    background: rgba(16, 185, 129, 0.15);
+    color: #34d399;
+}
+[data-theme="light"] .badge-cat-kisisel {
+    color: #059669;
+}
+
+.badge-cat-egitim {
+    background: rgba(139, 92, 246, 0.15);
+    color: #a78bfa;
+}
+[data-theme="light"] .badge-cat-egitim {
+    color: #7c3aed;
+}
+
+.badge-cat-saglik {
+    background: rgba(244, 63, 94, 0.15);
+    color: #fb7185;
+}
+[data-theme="light"] .badge-cat-saglik {
+    color: #e11d48;
+}
+
+.badge-cat-alisveris {
+    background: rgba(245, 158, 11, 0.15);
+    color: #fbbf24;
+}
+[data-theme="light"] .badge-cat-alisveris {
+    color: #d97706;
+}
+
+.badge-priority-yuksek {
+    background: rgba(244, 63, 94, 0.14);
+    color: var(--accent-rose);
+    border: 1px solid rgba(244, 63, 94, 0.28);
+}
+
+.badge-priority-orta {
+    background: rgba(245, 158, 11, 0.13);
+    color: var(--accent-amber);
+}
+
+.badge-priority-dusuk {
+    background: rgba(148, 163, 184, 0.14);
+    color: var(--text-secondary);
+}
+
+.badge-date {
+    background: rgba(6, 182, 212, 0.12);
+    color: var(--accent-cyan);
+}
+
+.task-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.icon-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.18s ease;
+}
+
+.icon-btn:hover {
+    background: rgba(244, 63, 94, 0.12);
+    color: var(--accent-rose);
+}
+
+/* ==========================================================================
+   Sağ Panel: Alışkanlık Takibi (Habit Tracker)
+   ========================================================================== */
+.week-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: var(--bg-surface-elevated);
+    padding: 0.25rem 0.65rem;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+}
+
+.habit-form {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 0.5rem;
+    background: var(--bg-surface-elevated);
+    padding: 0.75rem;
+    border-radius: 14px;
+    border: 1px solid var(--border-subtle);
+}
+
+.habit-form input {
+    width: 100%;
+    padding: 0.6rem 0.75rem;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-input);
+    color: var(--text-primary);
+    font-size: 0.85rem;
+    font-family: inherit;
+    outline: none;
+}
+
+.habit-form input:focus {
+    border-color: var(--accent-primary);
+}
+
+.btn-compact {
+    padding: 0 0.9rem;
+    min-height: 40px;
+    font-size: 0.82rem;
+    border-radius: 10px;
+}
+
+.habit-daily-progress {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    background: var(--bg-surface-elevated);
+    padding: 0.85rem 1rem;
+    border-radius: 14px;
+    border: 1px solid var(--border-subtle);
+}
+
+.habit-progress-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    font-weight: 600;
+}
+
+.habit-progress-label strong {
+    color: var(--accent-emerald);
+    font-size: 0.9rem;
+}
+
+.habit-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.habit-card {
+    background: var(--bg-surface-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 0.95rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    transition: border-color 0.2s ease;
+    animation: fadeSlideIn 0.22s ease forwards;
+}
+
+.habit-card:hover {
+    border-color: rgba(16, 185, 129, 0.35);
+}
+
+.habit-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.habit-info {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-width: 0;
+}
+
+.habit-title {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.habit-meta-right {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-shrink: 0;
+}
+
+.habit-streak-badge {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    background: rgba(245, 158, 11, 0.15);
+    color: var(--accent-amber);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+/* 7 Günlük Alışkanlık Takvim Izgarası */
+.habit-days-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0.4rem;
+}
+
+.habit-day-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.2rem;
+    padding: 0.48rem 0.2rem;
+    min-height: 48px;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-input);
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.18s ease;
+}
+
+.habit-day-btn:hover {
+    border-color: var(--accent-emerald);
+    transform: translateY(-1px);
+}
+
+.habit-day-btn.is-today {
+    border-color: var(--accent-primary);
+}
+
+.habit-day-btn.done {
+    background: linear-gradient(135deg, var(--accent-emerald), #059669);
+    border-color: var(--accent-emerald);
+    color: #ffffff;
+    box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3);
+}
+
+.day-name {
+    font-size: 0.65rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    opacity: 0.85;
+}
+
+.day-num {
+    font-size: 0.8rem;
+    font-weight: 800;
+}
+
+/* ==========================================================================
+   Alt Bilgi (Footer)
+   ========================================================================== */
+.app-footer {
+    margin-top: 0.5rem;
+    padding: 1.25rem 1.5rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 18px;
+    backdrop-filter: blur(16px);
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.45rem;
+}
+
+.footer-credit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+}
+
+.footer-badge {
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.18), rgba(139, 92, 246, 0.18));
+    border: 1px solid rgba(99, 102, 241, 0.35);
+    color: var(--accent-primary);
+}
+
+.footer-author {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.footer-author strong {
+    color: var(--text-primary);
+    font-weight: 700;
+}
+
+.footer-note {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+}
+
+/* ==========================================================================
+   Boş Durum (Empty State) & Bildirim (Toast)
+   ========================================================================== */
+.empty-state {
+    text-align: center;
+    padding: 2.2rem 1rem;
+    color: var(--text-secondary);
+}
+
+.empty-state[hidden] {
+    display: none;
+}
+
+.empty-icon {
+    font-size: 2.2rem;
+    margin-bottom: 0.5rem;
+}
+
+.empty-state h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 0.25rem;
+}
+
+.empty-state p {
+    font-size: 0.84rem;
+}
+
+.toast-container {
+    position: fixed;
+    bottom: calc(1.25rem + env(safe-area-inset-bottom));
+    right: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    z-index: 100;
+    pointer-events: none;
+}
+
+.toast {
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    border: 1px solid var(--border-focus);
+    backdrop-filter: blur(14px);
+    padding: 0.7rem 1.1rem;
+    border-radius: 12px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    box-shadow: var(--shadow-card);
+    animation: toastIn 0.25s ease forwards;
+}
+
+@keyframes toastIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ==========================================================================
+   Mobil & Tablet Duyarlılık (Responsive)
+   ========================================================================== */
+@media (max-width: 1024px) {
+    .progress-overview-card {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .app-container {
+        padding: calc(1rem + env(safe-area-inset-top)) calc(0.85rem + env(safe-area-inset-right)) calc(1.75rem + env(safe-area-inset-bottom)) calc(0.85rem + env(safe-area-inset-left));
+        gap: 1.1rem;
+    }
+
+    .app-header {
+        gap: 0.75rem;
+    }
+
+    .brand-logo {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+    }
+
+    .brand-title {
+        font-size: 1.2rem;
+    }
+
+    .brand-subtitle {
+        font-size: 0.78rem;
+    }
+
+    .header-actions {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .progress-overview-card,
+    .panel {
+        padding: 1.1rem;
+        border-radius: 16px;
+        gap: 1rem;
+    }
+
+    .progress-status-title {
+        font-size: 1.02rem;
+    }
+
+    .progress-percentage-badge {
+        font-size: 1.1rem;
+        padding: 0.38rem 0.7rem;
+        min-width: 60px;
+    }
+
+    .category-mini-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    /* iOS Safari otomatik yakınlaştırmasını önlemek için mobilde 16px */
+    .input-wrapper input,
+    .select-group select,
+    .select-group input[type="date"],
+    .search-box input,
+    .habit-form input,
+    .habit-form select {
+        font-size: 16px;
+    }
+
+    .task-form {
+        padding: 0.85rem;
+    }
+
+    .input-row {
+        flex-direction: column;
+    }
+
+    .btn-primary {
+        width: 100%;
+        padding: 0.75rem 1rem;
+    }
+
+    .form-options-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.6rem;
+    }
+
+    .select-group {
+        flex-direction: column;
+        align-items: flex-start;
+        min-width: 0;
+        gap: 0.25rem;
+    }
+
+    .select-group:last-child {
+        grid-column: 1 / -1;
+    }
+
+    .search-and-status {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .status-segmented {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .status-btn {
+        text-align: center;
+        padding: 0.45rem 0.5rem;
+    }
+
+    .task-item {
+        padding: 0.8rem 0.85rem;
+        gap: 0.6rem;
+    }
+
+    .habit-form {
+        grid-template-columns: 1fr;
+    }
+
+    .habit-form .btn-compact {
+        padding: 0.65rem;
+    }
+
+    .habit-card {
+        padding: 0.85rem;
+    }
+
+    .habit-days-grid {
+        gap: 0.28rem;
+    }
+
+    .habit-day-btn {
+        padding: 0.38rem 0.1rem;
+        min-height: 44px;
+        border-radius: 8px;
+    }
+
+    .day-name {
+        font-size: 0.6rem;
+    }
+
+    .day-num {
+        font-size: 0.76rem;
+    }
+
+    .app-footer {
+        padding: 1rem;
+    }
+
+    .toast-container {
+        left: 0.85rem;
+        right: 0.85rem;
+        align-items: center;
+    }
+
+    .toast {
+        width: 100%;
+        text-align: center;
+    }
+}

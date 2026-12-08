@@ -1,0 +1,19 @@
+{
+  "name": "FocusFlow — Görev ve Alışkanlık Takip",
+  "short_name": "FocusFlow",
+  "description": "Kişisel görev ve alışkanlık takip uygulaması — Tasarım & Geliştirme: Tamer Yıldırım",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0b0f19",
+  "theme_color": "#0b0f19",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

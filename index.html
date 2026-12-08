@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>FocusFlow — Görev ve Alışkanlık Takip</title>
+
+    <!-- PWA ve Mobil Ana Ekran Ayarları -->
+    <meta name="description" content="FocusFlow — Kişisel Görev ve Alışkanlık Takip Uygulaması">
+    <meta name="theme-color" content="#0b0f19" id="metaThemeColor">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="FocusFlow">
+
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="icon.svg">
+    <link rel="apple-touch-icon" id="appleTouchIcon" href="icon.svg">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+
+    <div class="app-container">
+        <!-- Üst Bar (Header) -->
+        <header class="app-header">
+            <div class="brand">
+                <div class="brand-logo" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                        <path d="M2 17l10 5 10-5"/>
+                        <path d="M2 12l10 5 10-5"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="brand-title">FocusFlow</h1>
+                    <p class="brand-subtitle" id="currentDateText">Görev & Alışkanlık Takip Sistemi</p>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <div class="streak-pill" title="Günlük Alışkanlık Serisi">
+                    <span class="fire-icon">🔥</span>
+                    <span id="bestStreakCount">0</span>
+                    <span class="streak-label">Gün Seri</span>
+                </div>
+
+                <button class="theme-toggle" id="themeToggleBtn" type="button" aria-label="Temayı Değiştir" title="Karanlık / Aydınlık Tema">
+                    <!-- Güneş İkonu (Karanlık temada görünür) -->
+                    <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                    <!-- Ay İkonu (Aydınlık temada görünür) -->
+                    <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- İlerleme Özeti & Progress Bar Kartı -->
+        <section class="progress-overview-card" aria-label="İlerleme Durumu">
+            <div class="progress-main">
+                <div class="progress-header">
+                    <div>
+                        <span class="progress-eyebrow">GÜNLÜK VERİMLİLİK ÖZETİ</span>
+                        <h2 class="progress-status-title" id="progressMotivationText">Harika bir gün seni bekliyor!</h2>
+                    </div>
+                    <div class="progress-percentage-badge">
+                        <span id="taskProgressPercent">0%</span>
+                    </div>
+                </div>
+
+                <!-- Görev Tamamlanma İlerleme Çubuğu (Progress Bar) -->
+                <div class="progress-bar-wrapper" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" id="taskProgressBarContainer">
+                    <div class="progress-bar-fill" id="taskProgressBarFill" style="width: 0%"></div>
+                </div>
+
+                <div class="progress-meta">
+                    <span id="taskProgressStats">0 / 0 görev tamamlandı</span>
+                    <span id="habitProgressStats">Bugünkü alışkanlıklar: 0 / 0</span>
+                </div>
+            </div>
+
+            <!-- Kategori Bazlı Mini İstatistikler -->
+            <div class="category-mini-stats" id="categoryMiniStats">
+                <!-- app.js tarafından dinamik doldurulur -->
+            </div>
+        </section>
+
+        <!-- Ana İçerik Izgarası: Görevler (Sol/Ana) + Alışkanlık Takibi (Sağ) -->
+        <main class="dashboard-grid">
+            <!-- SOL BÖLÜM: GÖREV YÖNETİMİ (TODO) -->
+            <section class="panel tasks-panel" aria-labelledby="tasksHeading">
+                <div class="panel-header">
+                    <div class="panel-title-group">
+                        <h2 id="tasksHeading" class="panel-title">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M9 11l3 3L22 4"/>
+                                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+                            </svg>
+                            Görevlerim
+                        </h2>
+                        <span class="count-badge" id="filteredTaskCount">0</span>
+                    </div>
+
+                    <button type="button" class="btn-text-danger" id="clearCompletedBtn" title="Tamamlanan görevleri temizle">
+                        Tamamlananları Sil
+                    </button>
+                </div>
+
+                <!-- Yeni Görev Ekleme Formu -->
+                <form id="taskForm" class="task-form" autocomplete="off">
+                    <div class="input-row">
+                        <div class="input-wrapper">
+                            <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                            <input
+                                type="text"
+                                id="taskTitleInput"
+                                placeholder="Yeni bir görev ekle... (Örn: Proje sunumunu hazırla)"
+                                required
+                                maxlength="120"
+                            >
+                        </div>
+                        <button type="submit" class="btn-primary">
+                            <span>Ekle</span>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div class="form-options-row">
+                        <div class="select-group">
+                            <label for="taskCategorySelect">Kategori:</label>
+                            <select id="taskCategorySelect" aria-label="Görev Kategorisi">
+                                <option value="is">💼 İş</option>
+                                <option value="kisisel">🏠 Kişisel</option>
+                                <option value="egitim">📚 Eğitim</option>
+                                <option value="saglik">💪 Sağlık</option>
+                                <option value="alisveris">🛒 Alışveriş</option>
+                            </select>
+                        </div>
+
+                        <div class="select-group">
+                            <label for="taskPrioritySelect">Öncelik:</label>
+                            <select id="taskPrioritySelect" aria-label="Görev Önceliği">
+                                <option value="orta" selected>⚡ Orta</option>
+                                <option value="yuksek">🔥 Yüksek</option>
+                                <option value="dusuk">🌱 Düşük</option>
+                            </select>
+                        </div>
+
+                        <div class="select-group">
+                            <label for="taskDueDateInput">Tarih:</label>
+                            <input type="date" id="taskDueDateInput" aria-label="Son Tarih">
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Arama ve Filtreleme Barı -->
+                <div class="filters-bar">
+                    <!-- Kategori Sekmeleri -->
+                    <div class="category-tabs" id="categoryFilterTabs" role="tablist" aria-label="Kategori Filtreleri">
+                        <button type="button" class="category-tab active" data-category="all">Tümü</button>
+                        <button type="button" class="category-tab" data-category="is">💼 İş</button>
+                        <button type="button" class="category-tab" data-category="kisisel">🏠 Kişisel</button>
+                        <button type="button" class="category-tab" data-category="egitim">📚 Eğitim</button>
+                        <button type="button" class="category-tab" data-category="saglik">💪 Sağlık</button>
+                        <button type="button" class="category-tab" data-category="alisveris">🛒 Alışveriş</button>
+                    </div>
+
+                    <div class="search-and-status">
+                        <div class="search-box">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                            <input type="search" id="taskSearchInput" placeholder="Görevlerde ara...">
+                        </div>
+
+                        <div class="status-segmented" id="statusFilterButtons">
+                            <button type="button" class="status-btn active" data-status="all">Tümü</button>
+                            <button type="button" class="status-btn" data-status="active">Aktif</button>
+                            <button type="button" class="status-btn" data-status="completed">Biten</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Görev Listesi -->
+                <ul class="task-list" id="taskList" aria-live="polite">
+                    <!-- app.js tarafından doldurulur -->
+                </ul>
+
+                <!-- Boş Durum Görünümü -->
+                <div class="empty-state" id="taskEmptyState" hidden>
+                    <div class="empty-icon">✨</div>
+                    <h3>Görev bulunamadı</h3>
+                    <p>Yeni bir görev ekleyebilir veya filtreleri değiştirebilirsin.</p>
+                </div>
+            </section>
+
+            <!-- SAĞ BÖLÜM: ALIŞKANLIK TAKİBİ (HABIT TRACKER) -->
+            <section class="panel habits-panel" aria-labelledby="habitsHeading">
+                <div class="panel-header">
+                    <div class="panel-title-group">
+                        <h2 id="habitsHeading" class="panel-title">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 20v-6M6 20V10M18 20V4"/>
+                            </svg>
+                            Alışkanlık Takibi
+                        </h2>
+                        <span class="count-badge" id="habitCountBadge">0</span>
+                    </div>
+                    <span class="week-label">Son 7 Gün</span>
+                </div>
+
+                <!-- Yeni Alışkanlık Ekleme Formu -->
+                <form id="habitForm" class="habit-form" autocomplete="off">
+                    <input
+                        type="text"
+                        id="habitTitleInput"
+                        placeholder="Yeni alışkanlık... (Örn: 2L Su İç)"
+                        required
+                        maxlength="60"
+                    >
+                    <select id="habitCategorySelect" aria-label="Alışkanlık Kategorisi">
+                        <option value="saglik">💪 Sağlık</option>
+                        <option value="kisisel">🏠 Kişisel</option>
+                        <option value="egitim">📚 Eğitim</option>
+                        <option value="is">💼 İş</option>
+                    </select>
+                    <button type="submit" class="btn-primary btn-compact" title="Alışkanlık Ekle">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        <span>Ekle</span>
+                    </button>
+                </form>
+
+                <!-- Alışkanlık İlerleme Çubuğu -->
+                <div class="habit-daily-progress">
+                    <div class="habit-progress-label">
+                        <span>Bugünkü Alışkanlık Hedefi</span>
+                        <strong id="habitDailyPercent">0%</strong>
+                    </div>
+                    <div class="progress-bar-wrapper progress-bar-sm">
+                        <div class="progress-bar-fill progress-bar-habit" id="habitProgressBarFill" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Alışkanlık Kartları Listesi -->
+                <div class="habit-list" id="habitList">
+                    <!-- app.js tarafından doldurulur -->
+                </div>
+
+                <div class="empty-state" id="habitEmptyState" hidden>
+                    <div class="empty-icon">🌱</div>
+                    <h3>Henüz alışkanlık eklenmedi</h3>
+                    <p>Her gün tekrarlamak istediğin rutinleri yukarıdan ekle.</p>
+                </div>
+            </section>
+        </main>
+
+        <!-- Alt Bilgi (Footer) -->
+        <footer class="app-footer">
+            <div class="footer-credit">
+                <span class="footer-badge">FocusFlow</span>
+                <p class="footer-author">Tasarım &amp; Geliştirme: <strong>Tamer Yıldırım</strong></p>
+            </div>
+            <p class="footer-note">Görev ve alışkanlık verileriniz yalnızca cihazınızda güvenle saklanır • Çevrimdışı kullanım destekli</p>
+        </footer>
+    </div>
+
+    <!-- Bildirim (Toast) Alanı -->
+    <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
